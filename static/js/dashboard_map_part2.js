@@ -46,11 +46,11 @@ function applyColors(selectedDate = null) {
           };font-weight:bold;">${entry.risk_level}</span><br/>
           <b>Probability:</b> ${Number(entry.probability).toFixed(1)}%<br/>
           🌡 ${Number(entry.temperature).toFixed(1)}°C &nbsp; 💧 ${Number(
-          entry.humidity
-        ).toFixed(0)}%<br/>
+            entry.humidity,
+          ).toFixed(0)}%<br/>
           ☔ ${Number(entry.rainfall).toFixed(1)} mm &nbsp; ⚙️ ${Number(
-          entry.pressure
-        ).toFixed(0)} hPa
+            entry.pressure,
+          ).toFixed(0)} hPa
         `;
         layer.bindTooltip(tt, {
           sticky: true,
@@ -82,10 +82,7 @@ async function initMap() {
   const loader = document.getElementById("loading-overlay");
   loader.classList.remove("hidden");
 
-  const uttarakhandBounds = L.latLngBounds(
-    [28.5, 77.0],
-    [31.5, 81.0]
-  );
+  const uttarakhandBounds = L.latLngBounds([28.5, 77.0], [31.5, 81.0]);
 
   map = L.map("map", {
     zoomControl: true,
@@ -150,12 +147,12 @@ async function initMap() {
       mouseover: highlightFeature,
       mouseout: resetHighlight,
       click: () => {
-          const date = document.getElementById("searchDate")?.value;
-          if (date) {
-              window.location.href = `/district/${encodeURIComponent(district)}?date=${date}`;
-          } else {
-              window.location.href = `/district/${encodeURIComponent(district)}`;
-          }
+        const date = document.getElementById("searchDate")?.value;
+        if (date) {
+          window.location.href = `/district/${encodeURIComponent(district)}?date=${date}`;
+        } else {
+          window.location.href = `/district/${encodeURIComponent(district)}`;
+        }
       },
     });
   }
@@ -179,10 +176,17 @@ async function initMap() {
       { label: "Extreme", color: "#E74C3C" },
     ];
 
-    div.innerHTML = `<strong>Cloudburst Risk</strong><br>`;
+    div.innerHTML = `<strong>Cloudburst Risk</strong><div class="legend-row">`;
+
     grades.forEach((g) => {
-      div.innerHTML += `<i style="background:${g.color};"></i> ${g.label}<br>`;
+      div.innerHTML += `
+    <span style="display:flex;align-items:center;min-width:110px;">
+      <i style="background:${g.color};"></i>${g.label}
+    </span>
+  `;
     });
+
+    div.innerHTML += `</div>`;
     return div;
   };
   legend.addTo(map);
@@ -209,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toYMD = (d) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-      d.getDate()
+      d.getDate(),
     ).padStart(2, "0")}`;
 
   searchDate.min = toYMD(minDate);
